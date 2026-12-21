@@ -15,12 +15,49 @@
           <span class="icon-crest" aria-hidden="true">✦</span>
           <span id="hud-level" class="hud-pill hud-level">Level 1</span>
         </div>
-        <span id="hud-score" class="hud-item">Score: 0</span>
-        <span id="hud-timer" class="hud-item">Time: 03:00</span>
+        <div class="hud-metric">
+          <span class="hud-icon" aria-hidden="true">★</span>
+          <div class="hud-metric-body">
+            <span class="hud-label">Score</span>
+            <strong id="hud-score" class="hud-value">0</strong>
+          </div>
+        </div>
+        <div id="hud-timer-box" class="hud-metric">
+          <span class="hud-icon" aria-hidden="true">⏱</span>
+          <div class="hud-metric-body">
+            <span class="hud-label">Time</span>
+            <strong id="hud-timer" class="hud-value">03:00</strong>
+          </div>
+        </div>
       </div>
+
       <div class="hud-group">
-        <span id="hud-satisfaction" class="hud-item">Satisfaction: 100%</span>
-        <span id="hud-requests" class="hud-item">Completed: 0 / 6</span>
+        <div class="hud-metric hud-progress-metric">
+          <span class="hud-icon" aria-hidden="true">☺</span>
+          <div class="hud-metric-body">
+            <div class="hud-metric-row">
+              <span class="hud-label">Satisfaction</span>
+              <strong id="hud-satisfaction" class="hud-value">100%</strong>
+            </div>
+            <div class="hud-bar">
+              <div id="hud-satisfaction-bar" class="hud-bar-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-metric hud-progress-metric">
+          <span class="hud-icon" aria-hidden="true">✓</span>
+          <div class="hud-metric-body">
+            <div class="hud-metric-row">
+              <span class="hud-label">Requests</span>
+              <strong id="hud-requests" class="hud-value">0 / 6</strong>
+            </div>
+            <div class="hud-bar">
+              <div id="hud-requests-bar" class="hud-bar-fill hud-bar-brass" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
         <button id="btn-pause" type="button" class="btn btn-secondary btn-compact">Pause</button>
       </div>
     </header>

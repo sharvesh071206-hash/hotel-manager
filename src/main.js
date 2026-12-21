@@ -24,8 +24,11 @@ class HotelManagerGame {
       level: document.getElementById('hud-level'),
       score: document.getElementById('hud-score'),
       timer: document.getElementById('hud-timer'),
+      timerBox: document.getElementById('hud-timer-box'),
       satisfaction: document.getElementById('hud-satisfaction'),
+      satisfactionBar: document.getElementById('hud-satisfaction-bar'),
       requests: document.getElementById('hud-requests'),
+      requestsBar: document.getElementById('hud-requests-bar'),
       pauseBtn: document.getElementById('btn-pause'),
     };
     this.roomListEl = document.getElementById('room-list');
@@ -232,12 +235,24 @@ class HotelManagerGame {
     const mins = Math.floor(this.state.timer.remaining / 60);
     const secs = Math.floor(this.state.timer.remaining % 60);
     const formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const satPct = Math.max(0, Math.min(100, Math.round(this.state.hotelSatisfaction)));
+    const { completedRequests, targetRequests } = this.state.objective;
+    const reqPct = targetRequests > 0 ? Math.min(100, (completedRequests / targetRequests) * 100) : 0;
 
     this.hudElements.level.textContent = `Level ${this.state.currentLevel}`;
-    this.hudElements.score.textContent = `Score: ${this.state.score}`;
-    this.hudElements.timer.textContent = `Time: ${formattedTime}`;
-    this.hudElements.satisfaction.textContent = `Satisfaction: ${Math.round(this.state.hotelSatisfaction)}%`;
-    this.hudElements.requests.textContent = `Completed: ${this.state.objective.completedRequests} / ${this.state.objective.targetRequests}`;
+    this.hudElements.score.textContent = `${this.state.score}`;
+    this.hudElements.timer.textContent = formattedTime;
+    this.hudElements.timerBox?.classList.toggle('low-time', this.state.timer.remaining <= 25 && this.state.timer.remaining > 0);
+    this.hudElements.satisfaction.textContent = `${satPct}%`;
+    if (this.hudElements.satisfactionBar) {
+      this.hudElements.satisfactionBar.style.width = `${satPct}%`;
+      this.hudElements.satisfactionBar.style.background =
+        satPct >= 70 ? 'var(--success-500)' : satPct >= 45 ? 'var(--brass-500)' : 'var(--danger-500)';
+    }
+    this.hudElements.requests.textContent = `${completedRequests} / ${targetRequests}`;
+    if (this.hudElements.requestsBar) {
+      this.hudElements.requestsBar.style.width = `${reqPct}%`;
+    }
     this.hudElements.pauseBtn.textContent =
       this.state.status === GAME_STATUS.PAUSED ? 'Resume' : 'Pause';
   }
