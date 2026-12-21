@@ -7,6 +7,11 @@ import { renderGuestQueue, renderRoomPanel, renderServicePanel } from './ui/pane
 import { assignGuestToRoom } from './logic/assignment.js';
 import { dispatchServiceToTarget, updateServices } from './logic/services.js';
 import { updateChangingDemands } from './logic/demands.js';
+import {
+  awardRoomAssignment,
+  awardServiceCompletion,
+  updateSatisfactionDecay,
+} from './logic/scoring.js';
 
 class HotelManagerGame {
   constructor() {
@@ -124,6 +129,9 @@ class HotelManagerGame {
 
   tryAssignGuest(guestId, roomId) {
     const result = assignGuestToRoom(this.state, guestId, roomId);
+    if (result.ok) {
+      awardRoomAssignment(this.state, guestId, result.isUpgrade);
+    }
     this.setStageFeedback(result.message, result.ok ? 'success' : 'error');
     this.renderPanels();
   }
@@ -195,12 +203,14 @@ class HotelManagerGame {
 
     updateCharacters(this.state, dt);
     updateServices(this.state, dt, (completed) => {
+      awardServiceCompletion(this.state, completed);
       this.setStageFeedback(
         `${completed.serviceLabel} completed in Room #${completed.roomNumber}!`,
         'success'
       );
       this.renderPanels();
     });
+    updateSatisfactionDecay(this.state, dt);
     updateChangingDemands(this.state, dt, (notice) => {
       this.showToast(notice);
       this.renderPanels();
