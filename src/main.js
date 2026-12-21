@@ -37,6 +37,7 @@ class HotelManagerGame {
     this.guestQueueEl = document.getElementById('guest-queue');
     this.guestCountBadgeEl = document.getElementById('guest-count-badge');
     this.stageHintEl = document.getElementById('stage-hint');
+    this.objectivePillEl = document.getElementById('objective-pill');
     this.toastBannerEl = document.getElementById('toast-banner');
     this.toastTimeoutId = null;
     this.selectedServiceId = null;
@@ -254,16 +255,45 @@ class HotelManagerGame {
       this.renderPanels();
     });
 
+    this.checkProgression();
+
     if (this.state.timer.remaining <= 0) {
       this.evaluateEndOfTimer();
     }
+  }
+
+  checkProgression() {
+    const { completedRequests, targetRequests, minSatisfaction } = this.state.objective;
+    if (completedRequests >= targetRequests && this.state.hotelSatisfaction >= minSatisfaction) {
+      this.winCurrentLevel();
+      return;
+    }
+
+    if (this.state.hotelSatisfaction <= 15) {
+      this.state.status = GAME_STATUS.LOST;
+      this.overlays.render(this.state);
+    }
+  }
+
+  winCurrentLevel() {
+    this.state.status = GAME_STATUS.WON;
+    const nextLevel = this.state.currentLevel + 1;
+    if (nextLevel <= 2 && !this.state.unlockedLevels.includes(nextLevel)) {
+      this.state.unlockedLevels.push(nextLevel);
+    }
+    this.overlays.render(this.state);
   }
 
   evaluateEndOfTimer() {
     const { completedRequests, targetRequests, minSatisfaction } = this.state.objective;
     const metObjective =
       completedRequests >= targetRequests && this.state.hotelSatisfaction >= minSatisfaction;
-    this.state.status = metObjective ? GAME_STATUS.WON : GAME_STATUS.LOST;
+    if (metObjective) {
+      this.winCurrentLevel();
+    } else {
+      this.state.status = GAME_STATUS.LOST;
+      this.overlays.render(this.state);
+    }
   }
 
   syncHud() {
@@ -287,6 +317,13 @@ class HotelManagerGame {
     this.hudElements.requests.textContent = `${completedRequests} / ${targetRequests}`;
     if (this.hudElements.requestsBar) {
       this.hudElements.requestsBar.style.width = `${reqPct}%`;
+    }
+    if (this.objectivePillEl) {
+      const remaining = Math.max(0, targetRequests - completedRequests);
+      this.objectivePillEl.textContent =
+        remaining === 0
+          ? `Objective met! Keep Sat ≥ ${this.state.objective.minSatisfaction}%`
+          : `${remaining} request${remaining === 1 ? '' : 's'} left · Min Sat ${this.state.objective.minSatisfaction}%`;
     }
     this.hudElements.pauseBtn.textContent =
       this.state.status === GAME_STATUS.PAUSED ? 'Resume' : 'Pause';
