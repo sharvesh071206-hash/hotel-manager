@@ -46,6 +46,12 @@ export class OverlayManager {
   }
 
   render(state) {
+    if (this.showControls) {
+      this.rootEl.classList.remove('hidden');
+      this.renderHowToPlay(state);
+      return;
+    }
+
     if (state.status === GAME_STATUS.PLAYING) {
       this.rootEl.classList.add('hidden');
       this.rootEl.innerHTML = '';
@@ -63,6 +69,31 @@ export class OverlayManager {
     } else if (state.status === GAME_STATUS.LOST) {
       this.renderLoseScreen(state);
     }
+  }
+
+  renderHowToPlay(state) {
+    this.rootEl.innerHTML = `
+      <div class="modal-card controls-modal">
+        <div class="modal-header">
+          <span class="hud-pill">How to Play</span>
+          <h2>Simple 3-Step Guide</h2>
+        </div>
+        <ul class="controls-list">
+          <li><strong>1. Pick a Guest:</strong> Click any guest card in <em>Guest Requests</em> (or click them in the lobby).</li>
+          <li><strong>2. Assign a Room:</strong> Click any green <em>Available</em> room that fits their party size (or drag the guest card onto the room).</li>
+          <li><strong>3. Send Staff:</strong> Click the <strong>Send Service</strong> button right on their card—or pick a service on the right and click their room.</li>
+          <li><strong>Goal:</strong> Complete the target number of requests while keeping guest satisfaction above the minimum!</li>
+        </ul>
+        <div class="modal-actions">
+          <button id="btn-close-controls" type="button" class="btn btn-primary">${state.status === GAME_STATUS.TITLE ? 'Back to Title' : 'Back to Game'}</button>
+        </div>
+      </div>
+    `;
+    this.rootEl.querySelector('#btn-close-controls').addEventListener('click', () => {
+      this.showControls = false;
+      this.callbacks.onCloseHelp?.();
+      this.render(state);
+    });
   }
 
   renderPauseScreen(state) {
@@ -151,31 +182,6 @@ export class OverlayManager {
   renderTitleScreen(state) {
     const level2Unlocked = state.unlockedLevels.includes(2);
 
-    if (this.showControls) {
-      this.rootEl.innerHTML = `
-        <div class="modal-card controls-modal">
-          <div class="modal-header">
-            <span class="hud-pill">How to Play</span>
-            <h2>Hotel Manager Controls</h2>
-          </div>
-          <ul class="controls-list">
-            <li><strong>Select or Drag Guests:</strong> Click a guest request card or drag a guest onto an available room on the floor plan.</li>
-            <li><strong>Match Room Needs:</strong> Check room capacity, type, and cleanliness before assigning.</li>
-            <li><strong>Dispatch Staff:</strong> Assign Housekeeping, Concierge, or Room Service to rooms or guests needing attention.</li>
-            <li><strong>Keep Satisfaction High:</strong> Fulfill changing demands on time to earn points and unlock the next level.</li>
-          </ul>
-          <div class="modal-actions">
-            <button id="btn-close-controls" type="button" class="btn btn-primary">Back to Title</button>
-          </div>
-        </div>
-      `;
-      this.rootEl.querySelector('#btn-close-controls').addEventListener('click', () => {
-        this.showControls = false;
-        this.renderTitleScreen(state);
-      });
-      return;
-    }
-
     this.rootEl.innerHTML = `
       <div class="modal-card title-card">
         <div class="title-grid">
@@ -200,7 +206,7 @@ export class OverlayManager {
             </div>
             <div class="modal-actions">
               <button id="btn-play-main" type="button" class="btn btn-primary">Play Level 1</button>
-              <button id="btn-controls" type="button" class="btn btn-ghost">Controls</button>
+              <button id="btn-controls" type="button" class="btn btn-ghost">How to Play</button>
             </div>
           </div>
           <div class="title-art">

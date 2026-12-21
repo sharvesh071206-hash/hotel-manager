@@ -32,6 +32,7 @@ class HotelManagerGame {
       satisfactionBar: document.getElementById('hud-satisfaction-bar'),
       requests: document.getElementById('hud-requests'),
       requestsBar: document.getElementById('hud-requests-bar'),
+      helpBtn: document.getElementById('btn-help'),
       pauseBtn: document.getElementById('btn-pause'),
     };
     this.roomListEl = document.getElementById('room-list');
@@ -49,6 +50,12 @@ class HotelManagerGame {
       onResume: () => this.togglePause(),
       onRestart: () => this.startLevel(this.state.currentLevel),
       onTitle: () => this.returnToTitle(),
+      onCloseHelp: () => {
+        if (this.wasPlayingBeforeHelp) {
+          this.wasPlayingBeforeHelp = false;
+          this.state.status = GAME_STATUS.PLAYING;
+        }
+      },
     });
     this.tutorial = new TutorialManager(document.getElementById('tutorial-banner'));
 
@@ -71,6 +78,14 @@ class HotelManagerGame {
       }
     });
     this.hudElements.pauseBtn.addEventListener('click', () => this.togglePause());
+    this.hudElements.helpBtn?.addEventListener('click', () => {
+      if (this.state.status === GAME_STATUS.PLAYING) {
+        this.wasPlayingBeforeHelp = true;
+        this.state.status = GAME_STATUS.PAUSED;
+      }
+      this.overlays.showControls = true;
+      this.overlays.render(this.state);
+    });
 
     this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
     this.canvas.addEventListener('dragover', (e) => e.preventDefault());
@@ -251,8 +266,21 @@ class HotelManagerGame {
   }
 
   renderPanels() {
-    renderGuestQueue(this.guestQueueEl, this.guestCountBadgeEl, this.state, (id, force) =>
-      this.selectGuest(id, force)
+    renderGuestQueue(
+      this.guestQueueEl,
+      this.guestCountBadgeEl,
+      this.state,
+      (id, force) => this.selectGuest(id, force),
+      (serviceId, roomId) => {
+        const res = dispatchServiceToTarget(this.state, serviceId, roomId);
+        this.setStageFeedback(res.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+          this.tutorial.handleAction(this.state, 'dispatch_service');
+        } else {
+          this.sfx.error();
+        }
+        this.renderPanels();
+      }
     );
     renderRoomPanel(this.roomListEl, this.state, {
       onSelectRoom: (roomId) => this.handleRoomInteraction(roomId),

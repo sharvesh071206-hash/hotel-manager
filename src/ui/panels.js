@@ -12,7 +12,7 @@ const PRIORITY_META = {
   urgent: { label: 'Urgent', cls: 'prio-urgent' },
 };
 
-export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
+export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest, onQuickService) {
   if (!queueEl) return;
   const activeGuests = state.guests.filter((g) => !g.completed);
   if (countBadgeEl) {
@@ -61,10 +61,22 @@ export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
           <div class="sat-track">
             <div class="sat-fill" style="width:${sat}%; background:${satColor};"></div>
           </div>
+          ${
+            guest.assignedRoomId && guest.requestedService && !guest.serviceFulfilled
+              ? `<button type="button" class="btn btn-secondary btn-compact quick-svc-btn" data-guest-id="${guest.id}" data-room-id="${guest.assignedRoomId}" data-service-id="${guest.requestedService}">Send ${SERVICE_LABELS[guest.requestedService] ?? 'Service'}</button>`
+              : ''
+          }
         </div>
       `;
     })
     .join('');
+
+  queueEl.querySelectorAll('.quick-svc-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onQuickService?.(btn.dataset.serviceId, btn.dataset.roomId);
+    });
+  });
 
   queueEl.querySelectorAll('.guest-card').forEach((card) => {
     const guestId = card.dataset.guestId;

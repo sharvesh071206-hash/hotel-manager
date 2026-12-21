@@ -1,9 +1,9 @@
 import { ROOM_STATUS } from '../state.js';
 
 const PRIORITY_DECAY = {
-  normal: 0.75,
-  high: 1.15,
-  urgent: 1.65,
+  normal: 0.45,
+  high: 0.75,
+  urgent: 1.1,
 };
 
 export function awardRoomAssignment(state, guestId, isUpgrade = false) {

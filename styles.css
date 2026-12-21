@@ -912,6 +912,11 @@ body {
   color: var(--cream-muted);
 }
 
+.quick-svc-btn {
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
 .sat-track {
   width: 100%;
   height: 5px;

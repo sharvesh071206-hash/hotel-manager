@@ -32,20 +32,17 @@ export function validateRoomAssignment(guest, room) {
 
   const roomRank = TYPE_RANK[room.type] ?? 1;
   const prefRank = TYPE_RANK[guest.preferredType] ?? 1;
-  if (roomRank < prefRank) {
-    return {
-      ok: false,
-      message: `${guest.name} requested a ${guest.preferredType} (or higher), not ${room.type}.`,
-    };
-  }
-
   const isUpgrade = roomRank > prefRank;
+  const isMatch = roomRank === prefRank;
+
   return {
     ok: true,
     isUpgrade,
     message: isUpgrade
       ? `Upgraded ${guest.name} to Room #${room.number} (${room.type})!`
-      : `Assigned ${guest.name} to Room #${room.number}.`,
+      : isMatch
+        ? `Assigned ${guest.name} to Room #${room.number}.`
+        : `Checked ${guest.name} into Room #${room.number} (${room.type}).`,
   };
 }
 
