@@ -34,13 +34,18 @@ export function createGuest(overrides = {}) {
   const slotIndex = overrides.slotIndex ?? 0;
   const targetX = 110 + (slotIndex % 4) * 72;
   const targetY = 382;
+  const priorities = ['normal', 'high', 'urgent'];
+  const services = ['fresh_towels', 'room_service', 'cleaning'];
 
   return {
     id,
     name: overrides.name ?? GUEST_NAMES[idx],
     partySize: overrides.partySize ?? ((idx % 3) + 1),
     preferredType: overrides.preferredType ?? ['Standard', 'Deluxe', 'Suite'][idx % 3],
-    satisfaction: overrides.satisfaction ?? 82,
+    requestedService: overrides.requestedService ?? services[idx % services.length],
+    serviceFulfilled: false,
+    priority: overrides.priority ?? priorities[idx % priorities.length],
+    satisfaction: overrides.satisfaction ?? 84,
     assignedRoomId: null,
     x: overrides.x ?? 70,
     y: overrides.y ?? 428,

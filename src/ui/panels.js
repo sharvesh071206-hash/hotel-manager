@@ -1,4 +1,79 @@
-import { ROOM_STATUS } from '../state.js';
+import { ROOM_STATUS, SERVICE_TYPES } from '../state.js';
+
+const SERVICE_LABELS = {
+  [SERVICE_TYPES.CLEANING]: 'Room Cleaning',
+  [SERVICE_TYPES.ROOM_SERVICE]: 'Room Service',
+  [SERVICE_TYPES.FRESH_TOWELS]: 'Fresh Towels',
+};
+
+const PRIORITY_META = {
+  normal: { label: 'Normal', cls: 'prio-normal' },
+  high: { label: 'High', cls: 'prio-high' },
+  urgent: { label: 'Urgent', cls: 'prio-urgent' },
+};
+
+export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
+  if (!queueEl) return;
+  const activeGuests = state.guests.filter((g) => !g.completed);
+  if (countBadgeEl) {
+    countBadgeEl.textContent = String(activeGuests.length);
+  }
+
+  if (activeGuests.length === 0) {
+    queueEl.innerHTML = '<p class="empty-hint">No active guest requests.</p>';
+    return;
+  }
+
+  queueEl.innerHTML = activeGuests
+    .map((guest) => {
+      const prio = PRIORITY_META[guest.priority] ?? PRIORITY_META.normal;
+      const sat = Math.max(0, Math.min(100, Math.round(guest.satisfaction)));
+      const satColor = sat >= 70 ? 'var(--success-500)' : sat >= 45 ? 'var(--brass-500)' : 'var(--danger-500)';
+      const isSelected = state.selectedGuestId === guest.id;
+      const serviceText = guest.requestedService
+        ? `${SERVICE_LABELS[guest.requestedService] ?? guest.requestedService}${guest.serviceFulfilled ? ' ✓' : ''}`
+        : 'No extra service';
+      const roomLine = guest.assignedRoomId
+        ? `Room #${guest.assignedRoomId}`
+        : `Needs ${guest.preferredType} (Cap ${guest.partySize})`;
+
+      return `
+        <div
+          class="guest-card ${isSelected ? 'selected' : ''}"
+          data-guest-id="${guest.id}"
+          draggable="${guest.assignedRoomId ? 'false' : 'true'}"
+          role="button"
+          tabindex="0"
+        >
+          <div class="guest-card-top">
+            <strong class="guest-name">${guest.name}</strong>
+            <span class="priority-pill ${prio.cls}">${prio.label}</span>
+          </div>
+          <div class="guest-needs">
+            <span class="need-tag">${roomLine}</span>
+            <span class="service-tag ${guest.serviceFulfilled ? 'done' : ''}">${serviceText}</span>
+          </div>
+          <div class="sat-row">
+            <span class="sat-label">Satisfaction</span>
+            <span class="sat-val">${sat}%</span>
+          </div>
+          <div class="sat-track">
+            <div class="sat-fill" style="width:${sat}%; background:${satColor};"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  queueEl.querySelectorAll('.guest-card').forEach((card) => {
+    const guestId = card.dataset.guestId;
+    card.addEventListener('click', () => onSelectGuest(guestId));
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', guestId);
+      onSelectGuest(guestId, true);
+    });
+  });
+}
 
 const ROOM_STATUS_META = {
   [ROOM_STATUS.AVAILABLE]: { label: 'Available', cls: 'status-available' },
