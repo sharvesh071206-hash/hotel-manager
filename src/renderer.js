@@ -1,4 +1,5 @@
 import { getLevelConfig } from './levels.js';
+import { ROOM_STATUS } from './state.js';
 
 /**
  * Canvas renderer for Hotel Manager.
@@ -190,31 +191,77 @@ export class HotelRenderer {
 
   drawRooms(rooms) {
     const { ctx } = this;
+    const statusStyles = {
+      [ROOM_STATUS.AVAILABLE]: {
+        border: '#4ca97a',
+        badgeBg: 'rgba(76, 169, 122, 0.22)',
+        badgeText: '#8ce3b5',
+        label: 'AVAILABLE',
+      },
+      [ROOM_STATUS.OCCUPIED]: {
+        border: '#d4a853',
+        badgeBg: 'rgba(212, 168, 83, 0.22)',
+        badgeText: '#f3d488',
+        label: 'OCCUPIED',
+      },
+      [ROOM_STATUS.NEEDS_CLEANING]: {
+        border: '#d96b6b',
+        badgeBg: 'rgba(217, 107, 107, 0.24)',
+        badgeText: '#ffb3b3',
+        label: 'CLEANING',
+      },
+      [ROOM_STATUS.RESERVED]: {
+        border: '#8c9ce8',
+        badgeBg: 'rgba(140, 156, 232, 0.22)',
+        badgeText: '#c7d1ff',
+        label: 'RESERVED',
+      },
+    };
+
     for (const room of rooms) {
       const { x, y, w, h } = room.bounds;
+      const st = statusStyles[room.status] ?? statusStyles[ROOM_STATUS.AVAILABLE];
+
       ctx.fillStyle = '#233b5c';
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = st.border;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 8);
       ctx.fill();
       ctx.stroke();
 
       // Cozy bed & rug furniture
-      ctx.fillStyle = 'rgba(58, 169, 164, 0.22)';
-      ctx.fillRect(x + 12, y + h - 42, w - 24, 26);
+      ctx.fillStyle = 'rgba(58, 169, 164, 0.2)';
+      ctx.fillRect(x + 10, y + h - 34, w - 20, 22);
 
       ctx.fillStyle = '#fbf7ef';
       ctx.beginPath();
-      ctx.roundRect(x + 14, y + 34, 42, 26, 4);
+      ctx.roundRect(x + 12, y + 32, 38, 22, 4);
       ctx.fill();
       ctx.fillStyle = '#2d8a86';
-      ctx.fillRect(x + 14, y + 44, 42, 16);
+      ctx.fillRect(x + 12, y + 40, 38, 14);
 
+      // Room number + type
       ctx.fillStyle = '#e5c176';
-      ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`Room ${room.number}`, x + 10, y + 20);
+      ctx.fillText(`#${room.number} ${room.type}`, x + 10, y + 18);
+
+      // Status pill
+      ctx.fillStyle = st.badgeBg;
+      ctx.beginPath();
+      ctx.roundRect(x + w - 72, y + 7, 64, 15, 4);
+      ctx.fill();
+      ctx.fillStyle = st.badgeText;
+      ctx.font = '700 8px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(st.label, x + w - 40, y + 17);
+
+      // Capacity & Cleanliness summary
+      ctx.fillStyle = '#c9c1b2';
+      ctx.font = '600 9.5px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Cap ${room.capacity} · ${Math.round(room.cleanliness ?? 100)}% clean`, x + 56, y + 46);
     }
   }
 

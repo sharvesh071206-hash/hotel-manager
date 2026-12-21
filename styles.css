@@ -462,3 +462,57 @@ body {
     display: none;
   }
 }
+
+.room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 22, 38, 0.56);
+  border: 1px solid rgba(251, 247, 239, 0.12);
+  border-left-width: 3px;
+}
+
+.room-card.status-available { border-left-color: var(--success-500); }
+.room-card.status-occupied { border-left-color: var(--brass-500); }
+.room-card.status-dirty { border-left-color: var(--danger-500); }
+.room-card.status-reserved { border-left-color: #8c9ce8; }
+
+.room-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.room-number {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--cream-100);
+}
+
+.status-pill {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-pill.status-available { background: rgba(76, 169, 122, 0.2); color: #8ce3b5; }
+.status-pill.status-occupied { background: rgba(212, 168, 83, 0.22); color: #f3d488; }
+.status-pill.status-dirty { background: rgba(217, 107, 107, 0.22); color: #ffb3b3; }
+.status-pill.status-reserved { background: rgba(140, 156, 232, 0.22); color: #c7d1ff; }
+
+.room-meta {
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--cream-muted);
+}
+
+.room-features {
+  font-size: 0.74rem;
+  color: var(--teal-400);
+}

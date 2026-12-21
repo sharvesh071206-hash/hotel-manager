@@ -3,6 +3,7 @@ import { getLevelConfig } from './levels.js';
 import { HotelRenderer } from './renderer.js';
 import { OverlayManager } from './ui/overlays.js';
 import { createGuest, resetEntityCounters, updateCharacters } from './entities.js';
+import { renderRoomPanel } from './ui/panels.js';
 
 class HotelManagerGame {
   constructor() {
@@ -19,6 +20,7 @@ class HotelManagerGame {
       requests: document.getElementById('hud-requests'),
       pauseBtn: document.getElementById('btn-pause'),
     };
+    this.roomListEl = document.getElementById('room-list');
 
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
       onStartLevel: (levelNumber) => this.startLevel(levelNumber),
@@ -29,6 +31,7 @@ class HotelManagerGame {
     this.startLevel(1);
     this.state.status = GAME_STATUS.TITLE;
     this.syncHud();
+    renderRoomPanel(this.roomListEl, this.state);
     this.overlays.render(this.state);
     requestAnimationFrame((ts) => this.loop(ts));
   }
@@ -47,6 +50,7 @@ class HotelManagerGame {
       createGuest({ slotIndex: 1 })
     );
     this.syncHud();
+    renderRoomPanel(this.roomListEl, this.state);
     this.overlays.render(this.state);
   }
 
