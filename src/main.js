@@ -159,13 +159,28 @@ class HotelManagerGame {
     const config = getLevelConfig(levelNumber);
     resetEntityCounters();
     resetLevelState(this.state, config);
-    this.state.guests.push(
-      createGuest({ slotIndex: 0 }),
-      createGuest({ slotIndex: 1 })
-    );
+    this.nextSpawnIn = config.spawnIntervalSeconds ?? 14;
+    const initialCount = config.initialGuestCount ?? 2;
+    for (let i = 0; i < initialCount; i++) {
+      this.spawnGuest(i);
+    }
     this.syncHud();
     this.renderPanels();
     this.overlays.render(this.state);
+  }
+
+  spawnGuest(slotOverride = null) {
+    const config = getLevelConfig(this.state.currentLevel);
+    const active = this.state.guests.filter((g) => !g.completed);
+    if (active.length >= (config.maxConcurrentGuests ?? 3)) return;
+
+    const slotIndex = slotOverride ?? active.length;
+    const guest = createGuest({
+      slotIndex,
+      priority: this.state.currentLevel === 1 ? 'normal' : undefined,
+    });
+    this.state.guests.push(guest);
+    this.renderPanels();
   }
 
   selectGuest(guestId, forceSelect = false) {
@@ -203,6 +218,13 @@ class HotelManagerGame {
 
     this.state.timer.elapsed += dt;
     this.state.timer.remaining = Math.max(0, this.state.timer.remaining - dt);
+
+    const config = getLevelConfig(this.state.currentLevel);
+    this.nextSpawnIn -= dt;
+    if (this.nextSpawnIn <= 0) {
+      this.nextSpawnIn = config.spawnIntervalSeconds ?? 14;
+      this.spawnGuest();
+    }
 
     updateCharacters(this.state, dt);
     updateServices(this.state, dt, (completed) => {
