@@ -555,6 +555,36 @@ body {
   color: var(--brass-400);
 }
 
+.guest-card.updated {
+  border-color: var(--teal-400);
+  box-shadow: 0 0 0 1px rgba(58, 169, 164, 0.4);
+}
+
+.toast-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(17, 32, 54, 0.94);
+  border: 1px solid rgba(58, 169, 164, 0.6);
+  color: var(--cream-100);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  z-index: 12;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-banner.hidden {
+  display: none;
+}
+
 .room-card.status-available { border-left-color: var(--success-500); }
 .room-card.status-occupied { border-left-color: var(--brass-500); }
 .room-card.status-dirty { border-left-color: var(--danger-500); }

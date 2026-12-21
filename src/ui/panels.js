@@ -30,6 +30,7 @@ export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
       const sat = Math.max(0, Math.min(100, Math.round(guest.satisfaction)));
       const satColor = sat >= 70 ? 'var(--success-500)' : sat >= 45 ? 'var(--brass-500)' : 'var(--danger-500)';
       const isSelected = state.selectedGuestId === guest.id;
+      const isUpdated = guest.demandHighlightTimer > 0;
       const serviceText = guest.requestedService
         ? `${SERVICE_LABELS[guest.requestedService] ?? guest.requestedService}${guest.serviceFulfilled ? ' ✓' : ''}`
         : 'No extra service';
@@ -39,7 +40,7 @@ export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
 
       return `
         <div
-          class="guest-card ${isSelected ? 'selected' : ''}"
+          class="guest-card ${isSelected ? 'selected' : ''} ${isUpdated ? 'updated' : ''}"
           data-guest-id="${guest.id}"
           draggable="${guest.assignedRoomId ? 'false' : 'true'}"
           role="button"
@@ -47,7 +48,7 @@ export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
         >
           <div class="guest-card-top">
             <strong class="guest-name">${guest.name}</strong>
-            <span class="priority-pill ${prio.cls}">${prio.label}</span>
+            <span class="priority-pill ${prio.cls}">${isUpdated ? 'Updated' : prio.label}</span>
           </div>
           <div class="guest-needs">
             <span class="need-tag">${roomLine}</span>

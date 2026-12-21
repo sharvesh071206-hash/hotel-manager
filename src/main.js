@@ -6,6 +6,7 @@ import { createGuest, resetEntityCounters, updateCharacters } from './entities.j
 import { renderGuestQueue, renderRoomPanel, renderServicePanel } from './ui/panels.js';
 import { assignGuestToRoom } from './logic/assignment.js';
 import { dispatchServiceToTarget, updateServices } from './logic/services.js';
+import { updateChangingDemands } from './logic/demands.js';
 
 class HotelManagerGame {
   constructor() {
@@ -27,6 +28,8 @@ class HotelManagerGame {
     this.guestQueueEl = document.getElementById('guest-queue');
     this.guestCountBadgeEl = document.getElementById('guest-count-badge');
     this.stageHintEl = document.getElementById('stage-hint');
+    this.toastBannerEl = document.getElementById('toast-banner');
+    this.toastTimeoutId = null;
     this.selectedServiceId = null;
 
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
@@ -131,6 +134,16 @@ class HotelManagerGame {
     this.stageHintEl.dataset.tone = tone;
   }
 
+  showToast(message) {
+    if (!this.toastBannerEl) return;
+    this.toastBannerEl.textContent = message;
+    this.toastBannerEl.classList.remove('hidden');
+    clearTimeout(this.toastTimeoutId);
+    this.toastTimeoutId = setTimeout(() => {
+      this.toastBannerEl.classList.add('hidden');
+    }, 4200);
+  }
+
   startLevel(levelNumber) {
     const config = getLevelConfig(levelNumber);
     resetEntityCounters();
@@ -186,6 +199,10 @@ class HotelManagerGame {
         `${completed.serviceLabel} completed in Room #${completed.roomNumber}!`,
         'success'
       );
+      this.renderPanels();
+    });
+    updateChangingDemands(this.state, dt, (notice) => {
+      this.showToast(notice);
       this.renderPanels();
     });
 
