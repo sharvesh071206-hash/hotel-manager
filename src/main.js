@@ -46,6 +46,9 @@ class HotelManagerGame {
 
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
       onStartLevel: (levelNumber) => this.startLevel(levelNumber),
+      onResume: () => this.togglePause(),
+      onRestart: () => this.startLevel(this.state.currentLevel),
+      onTitle: () => this.returnToTitle(),
     });
     this.tutorial = new TutorialManager(document.getElementById('tutorial-banner'));
 
@@ -62,6 +65,11 @@ class HotelManagerGame {
 
   bindEvents() {
     window.addEventListener('resize', () => this.renderer.resize());
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.togglePause();
+      }
+    });
     this.hudElements.pauseBtn.addEventListener('click', () => this.togglePause());
 
     this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
@@ -184,6 +192,9 @@ class HotelManagerGame {
     const config = getLevelConfig(levelNumber);
     resetEntityCounters();
     resetLevelState(this.state, config);
+    this.selectedServiceId = null;
+    this.toastBannerEl?.classList.add('hidden');
+    this.setStageFeedback('Select a guest or room to begin', 'neutral');
     this.nextSpawnIn = config.spawnIntervalSeconds ?? 14;
     this.lowTimeWarned = false;
     const initialCount = config.initialGuestCount ?? 2;
@@ -193,6 +204,14 @@ class HotelManagerGame {
     this.syncHud();
     this.renderPanels();
     this.tutorial.render(this.state);
+    this.overlays.render(this.state);
+  }
+
+  returnToTitle() {
+    this.state.status = GAME_STATUS.TITLE;
+    this.tutorial.clearHighlight();
+    this.toastBannerEl?.classList.add('hidden');
+    this.syncHud();
     this.overlays.render(this.state);
   }
 
@@ -249,8 +268,11 @@ class HotelManagerGame {
       this.state.status = GAME_STATUS.PAUSED;
     } else if (this.state.status === GAME_STATUS.PAUSED) {
       this.state.status = GAME_STATUS.PLAYING;
+    } else {
+      return;
     }
     this.syncHud();
+    this.overlays.render(this.state);
   }
 
   update(dt) {

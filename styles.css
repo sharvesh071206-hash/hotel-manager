@@ -712,6 +712,40 @@ body {
   border-color: var(--brass-400) !important;
 }
 
+.state-modal {
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.state-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 22, 38, 0.6);
+  border: 1px solid rgba(251, 247, 239, 0.12);
+}
+
+.stat-box span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--cream-muted);
+}
+
+.stat-box strong {
+  font-size: 1.05rem;
+  color: var(--brass-400);
+}
+
 .room-card.status-available { border-left-color: var(--success-500); }
 .room-card.status-occupied { border-left-color: var(--brass-500); }
 .room-card.status-dirty { border-left-color: var(--danger-500); }

@@ -83,10 +83,24 @@ export function resetLevelState(state, levelConfig) {
   state.guests = [];
   state.requests = [];
   state.notifications = [];
+  state.effects = [];
   state.selectedGuestId = null;
   state.selectedStaffId = null;
-  state.rooms = levelConfig.rooms.map((room) => ({ ...room }));
-  state.staff = levelConfig.staff.map((member) => ({ ...member }));
+  state.nextDemandShiftIn = levelConfig.id === 2 ? 14 : 20;
+  state.rooms = levelConfig.rooms.map((room) => ({
+    ...room,
+    features: [...(room.features || [])],
+    bounds: { ...room.bounds },
+  }));
+  state.staff = levelConfig.staff.map((member) => ({
+    ...member,
+    busy: false,
+    activeTask: null,
+    targetX: member.x,
+    targetY: member.y,
+    homeX: member.x,
+    homeY: member.y,
+  }));
   state.floorplan = levelConfig.floorplan
     ? structuredClone(levelConfig.floorplan)
     : null;

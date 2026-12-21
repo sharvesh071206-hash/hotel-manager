@@ -56,7 +56,96 @@ export class OverlayManager {
 
     if (state.status === GAME_STATUS.TITLE) {
       this.renderTitleScreen(state);
+    } else if (state.status === GAME_STATUS.PAUSED) {
+      this.renderPauseScreen(state);
+    } else if (state.status === GAME_STATUS.WON) {
+      this.renderWinScreen(state);
+    } else if (state.status === GAME_STATUS.LOST) {
+      this.renderLoseScreen(state);
     }
+  }
+
+  renderPauseScreen(state) {
+    this.rootEl.innerHTML = `
+      <div class="modal-card state-modal">
+        <div class="modal-header">
+          <span class="hud-pill">Paused</span>
+          <h2>Level ${state.currentLevel} Paused</h2>
+        </div>
+        <p class="game-desc">Take a breather. Your guests and staff are waiting.</p>
+        <div class="state-stats">
+          <div class="stat-box"><span>Score</span><strong>${state.score}</strong></div>
+          <div class="stat-box"><span>Satisfaction</span><strong>${Math.round(state.hotelSatisfaction)}%</strong></div>
+          <div class="stat-box"><span>Completed</span><strong>${state.objective.completedRequests} / ${state.objective.targetRequests}</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-resume" type="button" class="btn btn-primary">Resume</button>
+          <button id="btn-restart" type="button" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-title" type="button" class="btn btn-ghost">Title Screen</button>
+        </div>
+      </div>
+    `;
+    this.rootEl.querySelector('#btn-resume').addEventListener('click', () => this.callbacks.onResume?.());
+    this.rootEl.querySelector('#btn-restart').addEventListener('click', () => this.callbacks.onRestart?.());
+    this.rootEl.querySelector('#btn-title').addEventListener('click', () => this.callbacks.onTitle?.());
+  }
+
+  renderWinScreen(state) {
+    const hasNext = state.currentLevel < 2;
+    this.rootEl.innerHTML = `
+      <div class="modal-card state-modal">
+        <div class="modal-header">
+          <span class="hud-pill">Level Complete</span>
+          <h2>Outstanding Hospitality!</h2>
+        </div>
+        <p class="game-desc">
+          You completed Level ${state.currentLevel} with ${Math.round(state.hotelSatisfaction)}% guest satisfaction.
+          ${hasNext ? 'Level 2 is now unlocked!' : 'You mastered the Peak Season Rush!'}
+        </p>
+        <div class="state-stats">
+          <div class="stat-box"><span>Final Score</span><strong>${state.score}</strong></div>
+          <div class="stat-box"><span>Satisfaction</span><strong>${Math.round(state.hotelSatisfaction)}%</strong></div>
+          <div class="stat-box"><span>Requests</span><strong>${state.objective.completedRequests} / ${state.objective.targetRequests}</strong></div>
+        </div>
+        <div class="modal-actions">
+          ${hasNext ? '<button id="btn-next-level" type="button" class="btn btn-primary">Play Level 2</button>' : ''}
+          <button id="btn-restart" type="button" class="btn btn-secondary">Replay Level</button>
+          <button id="btn-title" type="button" class="btn btn-ghost">Title Screen</button>
+        </div>
+      </div>
+    `;
+    this.rootEl.querySelector('#btn-next-level')?.addEventListener('click', () =>
+      this.callbacks.onStartLevel?.(state.currentLevel + 1)
+    );
+    this.rootEl.querySelector('#btn-restart').addEventListener('click', () => this.callbacks.onRestart?.());
+    this.rootEl.querySelector('#btn-title').addEventListener('click', () => this.callbacks.onTitle?.());
+  }
+
+  renderLoseScreen(state) {
+    const reason =
+      state.hotelSatisfaction <= 15
+        ? 'Guest satisfaction dropped too low.'
+        : 'Time ran out before all required requests were completed.';
+    this.rootEl.innerHTML = `
+      <div class="modal-card state-modal">
+        <div class="modal-header">
+          <span class="hud-pill">Shift Ended</span>
+          <h2>Better Luck Next Shift</h2>
+        </div>
+        <p class="game-desc">${reason}</p>
+        <div class="state-stats">
+          <div class="stat-box"><span>Score</span><strong>${state.score}</strong></div>
+          <div class="stat-box"><span>Satisfaction</span><strong>${Math.round(state.hotelSatisfaction)}%</strong></div>
+          <div class="stat-box"><span>Completed</span><strong>${state.objective.completedRequests} / ${state.objective.targetRequests}</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-restart" type="button" class="btn btn-primary">Restart Level</button>
+          <button id="btn-title" type="button" class="btn btn-ghost">Title Screen</button>
+        </div>
+      </div>
+    `;
+    this.rootEl.querySelector('#btn-restart').addEventListener('click', () => this.callbacks.onRestart?.());
+    this.rootEl.querySelector('#btn-title').addEventListener('click', () => this.callbacks.onTitle?.());
   }
 
   renderTitleScreen(state) {
