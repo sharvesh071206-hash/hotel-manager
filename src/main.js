@@ -13,11 +13,13 @@ import {
   awardServiceCompletion,
   updateSatisfactionDecay,
 } from './logic/scoring.js';
+import { SoundEffects, spawnEffect, updateEffects } from './feedback.js';
 
 class HotelManagerGame {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
     this.renderer = new HotelRenderer(this.canvas);
+    this.sfx = new SoundEffects();
     this.state = createInitialState(1);
     this.lastTimestamp = 0;
 
@@ -141,9 +143,22 @@ class HotelManagerGame {
 
   tryAssignGuest(guestId, roomId) {
     const result = assignGuestToRoom(this.state, guestId, roomId);
+    const room = this.state.rooms.find((r) => r.id === roomId);
     if (result.ok) {
       awardRoomAssignment(this.state, guestId, result.isUpgrade);
+      this.sfx.assign();
+      if (room) {
+        spawnEffect(this.state, {
+          x: room.bounds.x + room.bounds.w / 2,
+          y: room.bounds.y + 18,
+          text: result.isUpgrade ? '+140 Upgrade!' : '+100 Checked In',
+          color: '#8ce3b5',
+          ringColor: '#4ca97a',
+        });
+      }
       this.tutorial.handleAction(this.state, 'assign_room');
+    } else {
+      this.sfx.error();
     }
     this.setStageFeedback(result.message, result.ok ? 'success' : 'error');
     this.renderPanels();
@@ -194,6 +209,16 @@ class HotelManagerGame {
       priority: this.state.currentLevel === 1 ? 'normal' : undefined,
     });
     this.state.guests.push(guest);
+    if (this.state.status === GAME_STATUS.PLAYING) {
+      this.sfx.arrival();
+      spawnEffect(this.state, {
+        x: guest.targetX,
+        y: guest.targetY - 16,
+        text: 'New Guest!',
+        color: '#e5c176',
+        ringColor: '#d4a853',
+      });
+    }
     this.renderPanels();
   }
 
@@ -246,6 +271,17 @@ class HotelManagerGame {
     updateCharacters(this.state, dt);
     updateServices(this.state, dt, (completed) => {
       awardServiceCompletion(this.state, completed);
+      this.sfx.complete();
+      const room = this.state.rooms.find((r) => r.number === completed.roomNumber);
+      if (room) {
+        spawnEffect(this.state, {
+          x: room.bounds.x + room.bounds.w / 2,
+          y: room.bounds.y + 18,
+          text: completed.guestId ? '+150 · +14% Sat' : '+80 Cleaned!',
+          color: '#e5c176',
+          ringColor: '#3aa9a4',
+        });
+      }
       this.setStageFeedback(
         `${completed.serviceLabel} completed in Room #${completed.roomNumber}!`,
         'success'
@@ -253,10 +289,20 @@ class HotelManagerGame {
       this.renderPanels();
     });
     updateSatisfactionDecay(this.state, dt);
-    updateChangingDemands(this.state, dt, (notice) => {
+    updateChangingDemands(this.state, dt, (notice, guest) => {
+      this.sfx.demandChange();
+      if (guest) {
+        spawnEffect(this.state, {
+          x: guest.x,
+          y: guest.y - 24,
+          text: 'New Request!',
+          color: '#3aa9a4',
+        });
+      }
       this.showToast(notice);
       this.renderPanels();
     });
+    updateEffects(this.state, dt);
 
     this.checkProgression();
     this.updateLayoutShift(dt, config);

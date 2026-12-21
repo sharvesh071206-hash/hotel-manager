@@ -78,6 +78,7 @@ export class HotelRenderer {
 
     this.drawGuests(state.guests, state.selectedGuestId);
     this.drawStaff(state.staff, state.selectedStaffId);
+    this.drawEffects(state.effects);
 
     ctx.restore();
   }
@@ -394,6 +395,33 @@ export class HotelRenderer {
       ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(member.role.toUpperCase(), 0, 27);
+
+      ctx.restore();
+    }
+  }
+
+  drawEffects(effects = []) {
+    const { ctx } = this;
+    for (const fx of effects) {
+      const t = Math.min(1, fx.age / fx.duration);
+      const alpha = 1 - t;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (fx.ringColor) {
+        ctx.strokeStyle = fx.ringColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y + 10, 12 + t * 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (fx.text) {
+        ctx.fillStyle = fx.color;
+        ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(fx.text, fx.x, fx.y);
+      }
 
       ctx.restore();
     }
