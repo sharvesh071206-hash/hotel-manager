@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header id="hud" class="hud" aria-label="Game Status">
+      <div class="hud-group">
+        <span id="hud-level" class="hud-item">Level 1</span>
+        <span id="hud-score" class="hud-item">Score: 0</span>
+        <span id="hud-timer" class="hud-item">Time: 00:00</span>
+      </div>
+      <div class="hud-group">
+        <span id="hud-satisfaction" class="hud-item">Satisfaction: 100%</span>
+        <span id="hud-requests" class="hud-item">Completed: 0 / 0</span>
+        <button id="btn-pause" type="button" class="btn btn-secondary">Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Workspace -->
+    <main class="game-layout">
+      <aside id="guest-panel" class="side-panel" aria-label="Guest Requests">
+        <h2 class="panel-title">Guest Requests</h2>
+        <div id="guest-queue" class="panel-list"></div>
+      </aside>
+
+      <section class="canvas-stage" aria-label="Hotel Floor Plan">
+        <canvas id="game-canvas"></canvas>
+      </section>
+
+      <aside id="room-service-panel" class="side-panel" aria-label="Rooms and Services">
+        <h2 class="panel-title">Rooms &amp; Services</h2>
+        <div id="room-list" class="panel-list"></div>
+        <div id="service-list" class="panel-list"></div>
+      </aside>
+    </main>
+
+    <!-- Screen Overlays (Title, Controls, Pause, Win, Lose) -->
+    <div id="overlay-root" class="overlay-root hidden" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
