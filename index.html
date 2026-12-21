@@ -8,7 +8,7 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Top HUD -->
+    <!-- Compact Top HUD -->
     <header id="hud" class="hud" aria-label="Game Status">
       <div class="hud-group">
         <div class="brand-badge">
@@ -21,7 +21,7 @@
       <div class="hud-group">
         <span id="hud-satisfaction" class="hud-item">Satisfaction: 100%</span>
         <span id="hud-requests" class="hud-item">Completed: 0 / 6</span>
-        <button id="btn-pause" type="button" class="btn btn-secondary">Pause</button>
+        <button id="btn-pause" type="button" class="btn btn-secondary btn-compact">Pause</button>
       </div>
     </header>
 
@@ -31,21 +31,38 @@
         <div class="panel-header">
           <span class="panel-icon" aria-hidden="true">🛎</span>
           <h2 class="panel-title">Guest Requests</h2>
+          <span id="guest-count-badge" class="panel-badge">0</span>
         </div>
-        <div id="guest-queue" class="panel-list"></div>
+        <div id="guest-queue" class="panel-list">
+          <p class="empty-hint">No guests waiting yet.</p>
+        </div>
       </aside>
 
       <section class="canvas-stage" aria-label="Hotel Floor Plan">
-        <canvas id="game-canvas"></canvas>
+        <div class="stage-bar">
+          <span class="stage-label">Hotel Floor Plan</span>
+          <span id="stage-hint" class="stage-hint">Select a guest or room to begin</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="game-canvas"></canvas>
+        </div>
       </section>
 
       <aside id="room-service-panel" class="side-panel" aria-label="Rooms and Services">
-        <div class="panel-header">
-          <span class="panel-icon" aria-hidden="true">🗝</span>
-          <h2 class="panel-title">Rooms &amp; Services</h2>
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-icon" aria-hidden="true">🗝</span>
+            <h2 class="panel-title">Rooms</h2>
+          </div>
+          <div id="room-list" class="panel-list"></div>
         </div>
-        <div id="room-list" class="panel-list"></div>
-        <div id="service-list" class="panel-list"></div>
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-icon" aria-hidden="true">✨</span>
+            <h2 class="panel-title">Services &amp; Staff</h2>
+          </div>
+          <div id="service-list" class="panel-list"></div>
+        </div>
       </aside>
     </main>
 
