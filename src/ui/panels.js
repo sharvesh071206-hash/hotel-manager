@@ -128,3 +128,49 @@ export function renderRoomPanel(roomListEl, state, callbacks = {}) {
     });
   });
 }
+
+export function renderServicePanel(serviceListEl, state, selectedServiceId, onSelectService) {
+  if (!serviceListEl) return;
+
+  const serviceButtons = state.services
+    .map((svc) => {
+      const active = selectedServiceId === svc.id;
+      return `
+        <button
+          type="button"
+          class="service-btn ${active ? 'active' : ''}"
+          data-service-id="${svc.id}"
+        >
+          <span>${svc.label}</span>
+          <span class="service-time">${svc.duration}s</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const staffRows = state.staff
+    .map((member) => {
+      const statusText = member.busy && member.activeTask
+        ? `${member.activeTask.serviceLabel} (#${member.activeTask.roomNumber})`
+        : 'Available';
+      return `
+        <div class="staff-row ${member.busy ? 'busy' : 'idle'}">
+          <div>
+            <strong>${member.name}</strong>
+            <span class="staff-role">${member.role}</span>
+          </div>
+          <span class="staff-status">${statusText}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  serviceListEl.innerHTML = `
+    <div class="service-actions">${serviceButtons}</div>
+    <div class="staff-roster">${staffRows}</div>
+  `;
+
+  serviceListEl.querySelectorAll('.service-btn').forEach((btn) => {
+    btn.addEventListener('click', () => onSelectService(btn.dataset.serviceId));
+  });
+}

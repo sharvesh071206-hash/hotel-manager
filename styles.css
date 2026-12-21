@@ -490,6 +490,71 @@ body {
   color: #ffb3b3;
 }
 
+.service-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+
+.service-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 22, 38, 0.58);
+  border: 1px solid rgba(58, 169, 164, 0.35);
+  color: var(--cream-100);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.service-btn:hover,
+.service-btn.active {
+  background: rgba(58, 169, 164, 0.25);
+  border-color: var(--brass-400);
+}
+
+.service-time {
+  font-size: 0.74rem;
+  color: var(--brass-400);
+}
+
+.staff-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.staff-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(12, 22, 38, 0.45);
+  font-size: 0.76rem;
+}
+
+.staff-role {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--cream-muted);
+}
+
+.staff-status {
+  font-weight: 600;
+  color: #8ce3b5;
+}
+
+.staff-row.busy .staff-status {
+  color: var(--brass-400);
+}
+
 .room-card.status-available { border-left-color: var(--success-500); }
 .room-card.status-occupied { border-left-color: var(--brass-500); }
 .room-card.status-dirty { border-left-color: var(--danger-500); }

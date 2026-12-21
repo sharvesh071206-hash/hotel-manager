@@ -3,8 +3,9 @@ import { getLevelConfig } from './levels.js';
 import { HotelRenderer } from './renderer.js';
 import { OverlayManager } from './ui/overlays.js';
 import { createGuest, resetEntityCounters, updateCharacters } from './entities.js';
-import { renderGuestQueue, renderRoomPanel } from './ui/panels.js';
+import { renderGuestQueue, renderRoomPanel, renderServicePanel } from './ui/panels.js';
 import { assignGuestToRoom } from './logic/assignment.js';
+import { dispatchServiceToTarget, updateServices } from './logic/services.js';
 
 class HotelManagerGame {
   constructor() {
@@ -22,9 +23,11 @@ class HotelManagerGame {
       pauseBtn: document.getElementById('btn-pause'),
     };
     this.roomListEl = document.getElementById('room-list');
+    this.serviceListEl = document.getElementById('service-list');
     this.guestQueueEl = document.getElementById('guest-queue');
     this.guestCountBadgeEl = document.getElementById('guest-count-badge');
     this.stageHintEl = document.getElementById('stage-hint');
+    this.selectedServiceId = null;
 
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
       onStartLevel: (levelNumber) => this.startLevel(levelNumber),
@@ -77,9 +80,43 @@ class HotelManagerGame {
     }
 
     const clickedRoom = this.findRoomAt(world.x, world.y);
-    if (clickedRoom && this.state.selectedGuestId) {
-      this.tryAssignGuest(this.state.selectedGuestId, clickedRoom.id);
+    if (clickedRoom) {
+      this.handleRoomInteraction(clickedRoom.id);
     }
+  }
+
+  handleRoomInteraction(roomId) {
+    if (this.selectedServiceId) {
+      const res = dispatchServiceToTarget(this.state, this.selectedServiceId, roomId);
+      this.setStageFeedback(res.message, res.ok ? 'success' : 'error');
+      if (res.ok) {
+        this.selectedServiceId = null;
+      }
+      this.renderPanels();
+      return;
+    }
+
+    if (this.state.selectedGuestId) {
+      this.tryAssignGuest(this.state.selectedGuestId, roomId);
+    }
+  }
+
+  selectService(serviceId) {
+    // If a guest with an assigned room is already selected, dispatch immediately
+    const selectedGuest = this.state.guests.find((g) => g.id === this.state.selectedGuestId);
+    if (selectedGuest?.assignedRoomId) {
+      const res = dispatchServiceToTarget(this.state, serviceId, selectedGuest.assignedRoomId);
+      this.setStageFeedback(res.message, res.ok ? 'success' : 'error');
+      this.renderPanels();
+      return;
+    }
+
+    this.selectedServiceId = this.selectedServiceId === serviceId ? null : serviceId;
+    if (this.selectedServiceId) {
+      this.state.selectedGuestId = null;
+      this.setStageFeedback('Click a room to dispatch the selected service.', 'neutral');
+    }
+    this.renderPanels();
   }
 
   tryAssignGuest(guestId, roomId) {
@@ -118,13 +155,12 @@ class HotelManagerGame {
       this.selectGuest(id, force)
     );
     renderRoomPanel(this.roomListEl, this.state, {
-      onSelectRoom: (roomId) => {
-        if (this.state.selectedGuestId) {
-          this.tryAssignGuest(this.state.selectedGuestId, roomId);
-        }
-      },
+      onSelectRoom: (roomId) => this.handleRoomInteraction(roomId),
       onAssignGuestToRoom: (guestId, roomId) => this.tryAssignGuest(guestId, roomId),
     });
+    renderServicePanel(this.serviceListEl, this.state, this.selectedServiceId, (svcId) =>
+      this.selectService(svcId)
+    );
   }
 
   togglePause() {
@@ -145,6 +181,13 @@ class HotelManagerGame {
     this.state.timer.remaining = Math.max(0, this.state.timer.remaining - dt);
 
     updateCharacters(this.state, dt);
+    updateServices(this.state, dt, (completed) => {
+      this.setStageFeedback(
+        `${completed.serviceLabel} completed in Room #${completed.roomNumber}!`,
+        'success'
+      );
+      this.renderPanels();
+    });
 
     if (this.state.timer.remaining <= 0) {
       this.evaluateEndOfTimer();
