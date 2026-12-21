@@ -87,6 +87,9 @@ export function resetLevelState(state, levelConfig) {
   state.selectedStaffId = null;
   state.rooms = levelConfig.rooms.map((room) => ({ ...room }));
   state.staff = levelConfig.staff.map((member) => ({ ...member }));
+  state.floorplan = levelConfig.floorplan
+    ? structuredClone(levelConfig.floorplan)
+    : null;
   state.tutorial = {
     active: Boolean(levelConfig.hasTutorial),
     stepIndex: 0,

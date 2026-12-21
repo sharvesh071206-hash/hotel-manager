@@ -256,10 +256,30 @@ class HotelManagerGame {
     });
 
     this.checkProgression();
+    this.updateLayoutShift(dt, config);
 
     if (this.state.timer.remaining <= 0) {
       this.evaluateEndOfTimer();
     }
+  }
+
+  updateLayoutShift(dt, config) {
+    if (!config.shiftIntervalSeconds || !config.layoutVariants?.length || !this.state.floorplan) {
+      return;
+    }
+
+    this.state.layoutShift.nextShiftAt -= dt;
+    if (this.state.layoutShift.nextShiftAt > 0) return;
+
+    this.state.layoutShift.nextShiftAt = config.shiftIntervalSeconds;
+    this.state.layoutShift.round += 1;
+    const variant =
+      config.layoutVariants[this.state.layoutShift.round % config.layoutVariants.length];
+
+    this.state.floorplan.hallway = { ...variant.hallway };
+    this.state.floorplan.walls = variant.walls.map((w) => ({ ...w }));
+    this.state.floorplan.doors = variant.doors.map((d) => ({ ...d }));
+    this.showToast(`Round ${this.state.layoutShift.round + 1}: Corridor walls & room doors shifted!`);
   }
 
   checkProgression() {
