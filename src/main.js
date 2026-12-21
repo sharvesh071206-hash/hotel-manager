@@ -2,6 +2,7 @@ import { createInitialState, GAME_STATUS, resetLevelState } from './state.js';
 import { getLevelConfig } from './levels.js';
 import { HotelRenderer } from './renderer.js';
 import { OverlayManager } from './ui/overlays.js';
+import { createGuest, resetEntityCounters, updateCharacters } from './entities.js';
 
 class HotelManagerGame {
   constructor() {
@@ -39,7 +40,12 @@ class HotelManagerGame {
 
   startLevel(levelNumber) {
     const config = getLevelConfig(levelNumber);
+    resetEntityCounters();
     resetLevelState(this.state, config);
+    this.state.guests.push(
+      createGuest({ slotIndex: 0 }),
+      createGuest({ slotIndex: 1 })
+    );
     this.syncHud();
     this.overlays.render(this.state);
   }
@@ -60,6 +66,8 @@ class HotelManagerGame {
 
     this.state.timer.elapsed += dt;
     this.state.timer.remaining = Math.max(0, this.state.timer.remaining - dt);
+
+    updateCharacters(this.state, dt);
 
     if (this.state.timer.remaining <= 0) {
       this.evaluateEndOfTimer();

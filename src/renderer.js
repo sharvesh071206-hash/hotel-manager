@@ -75,6 +75,9 @@ export class HotelRenderer {
       this.drawWallsAndDoors(floorplan.walls, floorplan.doors);
     }
 
+    this.drawGuests(state.guests, state.selectedGuestId);
+    this.drawStaff(state.staff, state.selectedStaffId);
+
     ctx.restore();
   }
 
@@ -225,6 +228,127 @@ export class HotelRenderer {
     ctx.fillStyle = '#e5c176';
     for (const door of doors) {
       ctx.fillRect(door.x, door.y, door.w, door.h);
+    }
+  }
+
+  drawGuests(guests = [], selectedGuestId = null) {
+    const { ctx } = this;
+    for (const guest of guests) {
+      const isSelected = guest.id === selectedGuestId;
+      ctx.save();
+      ctx.translate(guest.x, guest.y);
+
+      // Floor shadow for contrast
+      ctx.fillStyle = 'rgba(5, 11, 20, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isSelected) {
+        ctx.strokeStyle = '#e5c176';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 19, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Suitcase
+      ctx.fillStyle = '#8b5e34';
+      ctx.strokeStyle = '#fbf7ef';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(9, 2, 8, 10, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = guest.palette.coat;
+      ctx.strokeStyle = '#0c1626';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-9, -2, 18, 15, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#f6dcc4';
+      ctx.beginPath();
+      ctx.arc(0, -9, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label pill
+      const firstName = guest.name.split(' ')[0];
+      ctx.fillStyle = 'rgba(12, 22, 38, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(-24, -31, 48, 14, 4);
+      ctx.fill();
+      ctx.fillStyle = '#fbf7ef';
+      ctx.font = '600 9px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(firstName, 0, -21);
+
+      ctx.restore();
+    }
+  }
+
+  drawStaff(staff = [], selectedStaffId = null) {
+    const { ctx } = this;
+    const roleColors = {
+      Housekeeping: { uniform: '#3aa9a4', badge: '🧹' },
+      Concierge: { uniform: '#d4a853', badge: '🛎' },
+      'Room Service': { uniform: '#fbf7ef', badge: '🍽' },
+    };
+
+    for (const member of staff) {
+      const style = roleColors[member.role] ?? { uniform: '#3aa9a4', badge: '★' };
+      const isSelected = member.id === selectedStaffId;
+      ctx.save();
+      ctx.translate(member.x, member.y);
+
+      ctx.fillStyle = 'rgba(5, 11, 20, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isSelected) {
+        ctx.strokeStyle = '#3aa9a4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 19, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Uniform torso
+      ctx.fillStyle = style.uniform;
+      ctx.strokeStyle = '#0c1626';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-9, -2, 18, 15, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head + cap
+      ctx.fillStyle = '#f3d4b8';
+      ctx.beginPath();
+      ctx.arc(0, -9, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#172a46';
+      ctx.fillRect(-7, -16, 14, 4);
+
+      // Role pill
+      ctx.fillStyle = 'rgba(17, 32, 54, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(-28, 17, 56, 14, 4);
+      ctx.fill();
+      ctx.fillStyle = '#e5c176';
+      ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(member.role.toUpperCase(), 0, 27);
+
+      ctx.restore();
     }
   }
 }
