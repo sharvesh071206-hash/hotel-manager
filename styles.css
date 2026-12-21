@@ -472,6 +472,22 @@ body {
   background: rgba(12, 22, 38, 0.56);
   border: 1px solid rgba(251, 247, 239, 0.12);
   border-left-width: 3px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.room-card:hover,
+.room-card.drag-over {
+  border-color: var(--brass-400);
+  background: rgba(45, 138, 134, 0.18);
+}
+
+.stage-hint[data-tone="success"] {
+  color: #8ce3b5;
+}
+
+.stage-hint[data-tone="error"] {
+  color: #ffb3b3;
 }
 
 .room-card.status-available { border-left-color: var(--success-500); }

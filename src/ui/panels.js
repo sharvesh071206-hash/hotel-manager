@@ -82,7 +82,7 @@ const ROOM_STATUS_META = {
   [ROOM_STATUS.RESERVED]: { label: 'Reserved', cls: 'status-reserved' },
 };
 
-export function renderRoomPanel(roomListEl, state) {
+export function renderRoomPanel(roomListEl, state, callbacks = {}) {
   if (!roomListEl) return;
 
   roomListEl.innerHTML = state.rooms
@@ -92,7 +92,7 @@ export function renderRoomPanel(roomListEl, state) {
       const featuresText = (room.features || []).join(' · ');
 
       return `
-        <div class="room-card ${meta.cls}" data-room-id="${room.id}">
+        <div class="room-card ${meta.cls}" data-room-id="${room.id}" role="button" tabindex="0">
           <div class="room-card-top">
             <span class="room-number">Room ${room.number}</span>
             <span class="status-pill ${meta.cls}">${meta.label}</span>
@@ -107,4 +107,24 @@ export function renderRoomPanel(roomListEl, state) {
       `;
     })
     .join('');
+
+  roomListEl.querySelectorAll('.room-card').forEach((card) => {
+    const roomId = card.dataset.roomId;
+    card.addEventListener('click', () => callbacks.onSelectRoom?.(roomId));
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', () => {
+      card.classList.remove('drag-over');
+    });
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      card.classList.remove('drag-over');
+      const guestId = e.dataTransfer.getData('text/plain') || state.selectedGuestId;
+      if (guestId) {
+        callbacks.onAssignGuestToRoom?.(guestId, roomId);
+      }
+    });
+  });
 }

@@ -4,6 +4,7 @@ import { HotelRenderer } from './renderer.js';
 import { OverlayManager } from './ui/overlays.js';
 import { createGuest, resetEntityCounters, updateCharacters } from './entities.js';
 import { renderGuestQueue, renderRoomPanel } from './ui/panels.js';
+import { assignGuestToRoom } from './logic/assignment.js';
 
 class HotelManagerGame {
   constructor() {
@@ -23,6 +24,7 @@ class HotelManagerGame {
     this.roomListEl = document.getElementById('room-list');
     this.guestQueueEl = document.getElementById('guest-queue');
     this.guestCountBadgeEl = document.getElementById('guest-count-badge');
+    this.stageHintEl = document.getElementById('stage-hint');
 
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
       onStartLevel: (levelNumber) => this.startLevel(levelNumber),
@@ -41,6 +43,55 @@ class HotelManagerGame {
   bindEvents() {
     window.addEventListener('resize', () => this.renderer.resize());
     this.hudElements.pauseBtn.addEventListener('click', () => this.togglePause());
+
+    this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+    this.canvas.addEventListener('dragover', (e) => e.preventDefault());
+    this.canvas.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const guestId = e.dataTransfer.getData('text/plain') || this.state.selectedGuestId;
+      const world = this.renderer.screenToWorld(e.clientX, e.clientY);
+      const room = this.findRoomAt(world.x, world.y);
+      if (guestId && room) {
+        this.tryAssignGuest(guestId, room.id);
+      }
+    });
+  }
+
+  findRoomAt(wx, wy) {
+    return this.state.rooms.find((r) => {
+      const { x, y, w, h } = r.bounds;
+      return wx >= x && wx <= x + w && wy >= y && wy <= y + h;
+    });
+  }
+
+  handleCanvasClick(e) {
+    if (this.state.status !== GAME_STATUS.PLAYING) return;
+    const world = this.renderer.screenToWorld(e.clientX, e.clientY);
+
+    const clickedGuest = this.state.guests.find(
+      (g) => !g.completed && Math.hypot(g.x - world.x, g.y - world.y) <= 22
+    );
+    if (clickedGuest) {
+      this.selectGuest(clickedGuest.id);
+      return;
+    }
+
+    const clickedRoom = this.findRoomAt(world.x, world.y);
+    if (clickedRoom && this.state.selectedGuestId) {
+      this.tryAssignGuest(this.state.selectedGuestId, clickedRoom.id);
+    }
+  }
+
+  tryAssignGuest(guestId, roomId) {
+    const result = assignGuestToRoom(this.state, guestId, roomId);
+    this.setStageFeedback(result.message, result.ok ? 'success' : 'error');
+    this.renderPanels();
+  }
+
+  setStageFeedback(message, tone = 'neutral') {
+    if (!this.stageHintEl) return;
+    this.stageHintEl.textContent = message;
+    this.stageHintEl.dataset.tone = tone;
   }
 
   startLevel(levelNumber) {
@@ -66,7 +117,14 @@ class HotelManagerGame {
     renderGuestQueue(this.guestQueueEl, this.guestCountBadgeEl, this.state, (id, force) =>
       this.selectGuest(id, force)
     );
-    renderRoomPanel(this.roomListEl, this.state);
+    renderRoomPanel(this.roomListEl, this.state, {
+      onSelectRoom: (roomId) => {
+        if (this.state.selectedGuestId) {
+          this.tryAssignGuest(this.state.selectedGuestId, roomId);
+        }
+      },
+      onAssignGuestToRoom: (guestId, roomId) => this.tryAssignGuest(guestId, roomId),
+    });
   }
 
   togglePause() {
