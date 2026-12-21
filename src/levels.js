@@ -14,6 +14,24 @@ export const LEVELS = {
     minSatisfaction: 55,
     hasTutorial: true,
     shiftIntervalSeconds: 0,
+    floorplan: {
+      virtualWidth: 760,
+      virtualHeight: 480,
+      hallway: { x: 40, y: 196, w: 680, h: 74 },
+      lobby: { x: 40, y: 278, w: 410, h: 162, label: 'Main Lobby & Reception' },
+      serviceArea: { x: 468, y: 278, w: 252, h: 162, label: 'Service & Linen Station' },
+      walls: [
+        { x: 40, y: 192, w: 680, h: 4 },
+        { x: 40, y: 272, w: 680, h: 4 },
+      ],
+      doors: [
+        { x: 135, y: 190, w: 38, h: 8 },
+        { x: 320, y: 190, w: 38, h: 8 },
+        { x: 515, y: 190, w: 38, h: 8 },
+        { x: 220, y: 270, w: 54, h: 8 },
+        { x: 575, y: 270, w: 44, h: 8 },
+      ],
+    },
     rooms: [
       {
         id: '101',
@@ -60,6 +78,25 @@ export const LEVELS = {
     minSatisfaction: 65,
     hasTutorial: false,
     shiftIntervalSeconds: 45,
+    floorplan: {
+      virtualWidth: 760,
+      virtualHeight: 480,
+      hallway: { x: 36, y: 186, w: 688, h: 76 },
+      lobby: { x: 36, y: 270, w: 420, h: 170, label: 'Grand Lobby' },
+      serviceArea: { x: 472, y: 270, w: 252, h: 170, label: 'Staff Service Hub' },
+      walls: [
+        { x: 36, y: 182, w: 688, h: 4 },
+        { x: 36, y: 266, w: 688, h: 4 },
+      ],
+      doors: [
+        { x: 108, y: 180, w: 34, h: 8 },
+        { x: 275, y: 180, w: 34, h: 8 },
+        { x: 448, y: 180, w: 34, h: 8 },
+        { x: 622, y: 180, w: 34, h: 8 },
+        { x: 225, y: 264, w: 54, h: 8 },
+        { x: 575, y: 264, w: 46, h: 8 },
+      ],
+    },
     rooms: [
       {
         id: '201',

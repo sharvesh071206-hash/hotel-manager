@@ -1,13 +1,18 @@
+import { getLevelConfig } from './levels.js';
+
 /**
  * Canvas renderer for Hotel Manager.
- * Handles responsive DPR scaling and layered scene drawing.
+ * Uses a virtual coordinate space (760x480) scaled cleanly to fit any viewport.
  */
 export class HotelRenderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.width = 800;
-    this.height = 500;
+    this.width = 760;
+    this.height = 480;
+    this.scale = 1;
+    this.offsetX = 0;
+    this.offsetY = 0;
   }
 
   resize() {
@@ -20,45 +25,206 @@ export class HotelRenderer {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  computeViewport(virtualW, virtualH) {
+    const pad = 14;
+    const availW = Math.max(200, this.width - pad * 2);
+    const availH = Math.max(160, this.height - pad * 2);
+    this.scale = Math.min(availW / virtualW, availH / virtualH);
+    this.offsetX = (this.width - virtualW * this.scale) / 2;
+    this.offsetY = (this.height - virtualH * this.scale) / 2;
+  }
+
+  screenToWorld(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    return {
+      x: (sx - this.offsetX) / this.scale,
+      y: (sy - this.offsetY) / this.scale,
+    };
+  }
+
   render(state) {
     const { ctx, width, height } = this;
+    const levelConfig = getLevelConfig(state.currentLevel);
+    const floorplan = state.floorplan ?? levelConfig.floorplan;
+    const vw = floorplan?.virtualWidth ?? 760;
+    const vh = floorplan?.virtualHeight ?? 480;
+
     ctx.clearRect(0, 0, width, height);
 
-    // Rich deep navy floor backdrop with subtle warm cream grid
-    const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#162843');
-    grad.addColorStop(1, '#0f1c30');
-    ctx.fillStyle = grad;
+    // Backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#14253e');
+    bgGrad.addColorStop(1, '#0c1626');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.strokeStyle = 'rgba(251, 247, 239, 0.04)';
-    ctx.lineWidth = 1;
-    const step = 36;
-    for (let x = step; x < width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = step; y < height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
+    this.computeViewport(vw, vh);
+
+    ctx.save();
+    ctx.translate(this.offsetX, this.offsetY);
+    ctx.scale(this.scale, this.scale);
+
+    this.drawHotelShell(vw, vh);
+    if (floorplan) {
+      this.drawHallway(floorplan.hallway);
+      this.drawLobby(floorplan.lobby);
+      this.drawServiceArea(floorplan.serviceArea);
+      this.drawRooms(state.rooms);
+      this.drawWallsAndDoors(floorplan.walls, floorplan.doors);
     }
 
-    // Brass-gold hotel perimeter frame
-    ctx.strokeStyle = 'rgba(212, 168, 83, 0.45)';
+    ctx.restore();
+  }
+
+  drawHotelShell(vw, vh) {
+    const { ctx } = this;
+    ctx.fillStyle = '#182b47';
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(16, 16, vw - 32, vh - 32, 14);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  drawHallway(hallway) {
+    const { ctx } = this;
+    ctx.fillStyle = '#20385a';
+    ctx.fillRect(hallway.x, hallway.y, hallway.w, hallway.h);
+
+    // Teal & brass carpet runner
+    ctx.fillStyle = '#246664';
+    ctx.fillRect(hallway.x + 14, hallway.y + 18, hallway.w - 28, hallway.h - 36);
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(hallway.x + 14, hallway.y + 18, hallway.w - 28, hallway.h - 36);
+
+    ctx.fillStyle = 'rgba(251, 247, 239, 0.45)';
+    ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('CORRIDOR', hallway.x + hallway.w - 18, hallway.y + 13);
+  }
+
+  drawLobby(lobby) {
+    const { ctx } = this;
+    ctx.fillStyle = '#243c5e';
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(20, 20, width - 40, height - 40);
+    ctx.beginPath();
+    ctx.roundRect(lobby.x, lobby.y, lobby.w, lobby.h, 10);
+    ctx.fill();
+    ctx.stroke();
 
-    ctx.fillStyle = '#fbf7ef';
-    ctx.font = '600 17px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      `Hotel Manager — Level ${state.currentLevel} (${state.status.toUpperCase()})`,
-      width / 2,
-      height / 2
-    );
+    // Checkered warm cream & navy lobby tile accent
+    ctx.fillStyle = 'rgba(251, 247, 239, 0.05)';
+    for (let x = lobby.x + 12; x < lobby.x + lobby.w - 24; x += 28) {
+      for (let y = lobby.y + 28; y < lobby.y + lobby.h - 24; y += 28) {
+        if (((x + y) / 28) % 2 === 0) {
+          ctx.fillRect(x, y, 24, 24);
+        }
+      }
+    }
+
+    // Reception desk
+    ctx.fillStyle = '#3c2a21';
+    ctx.strokeStyle = '#d4a853';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(lobby.x + 22, lobby.y + 34, 130, 32, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Brass bell on desk
+    ctx.fillStyle = '#e5c176';
+    ctx.beginPath();
+    ctx.arc(lobby.x + 132, lobby.y + 50, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Waiting lounge sofa
+    ctx.fillStyle = '#2d8a86';
+    ctx.beginPath();
+    ctx.roundRect(lobby.x + 240, lobby.y + 108, 120, 30, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#e5c176';
+    ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(lobby.label.toUpperCase(), lobby.x + 14, lobby.y + 20);
+  }
+
+  drawServiceArea(area) {
+    const { ctx } = this;
+    ctx.fillStyle = '#1b344d';
+    ctx.strokeStyle = 'rgba(58, 169, 164, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(area.x, area.y, area.w, area.h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Linen & room-service counter
+    ctx.fillStyle = '#2c4a6b';
+    ctx.strokeStyle = 'rgba(251, 247, 239, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(area.x + 20, area.y + 42, area.w - 40, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Supply cart icon
+    ctx.fillStyle = '#d4a853';
+    ctx.beginPath();
+    ctx.roundRect(area.x + 28, area.y + 98, 46, 26, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#3aa9a4';
+    ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(area.label.toUpperCase(), area.x + 14, area.y + 20);
+  }
+
+  drawRooms(rooms) {
+    const { ctx } = this;
+    for (const room of rooms) {
+      const { x, y, w, h } = room.bounds;
+      ctx.fillStyle = '#233b5c';
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cozy bed & rug furniture
+      ctx.fillStyle = 'rgba(58, 169, 164, 0.22)';
+      ctx.fillRect(x + 12, y + h - 42, w - 24, 26);
+
+      ctx.fillStyle = '#fbf7ef';
+      ctx.beginPath();
+      ctx.roundRect(x + 14, y + 34, 42, 26, 4);
+      ctx.fill();
+      ctx.fillStyle = '#2d8a86';
+      ctx.fillRect(x + 14, y + 44, 42, 16);
+
+      ctx.fillStyle = '#e5c176';
+      ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Room ${room.number}`, x + 10, y + 20);
+    }
+  }
+
+  drawWallsAndDoors(walls = [], doors = []) {
+    const { ctx } = this;
+    ctx.fillStyle = '#0f1c30';
+    for (const wall of walls) {
+      ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+    }
+
+    ctx.fillStyle = '#e5c176';
+    for (const door of doors) {
+      ctx.fillRect(door.x, door.y, door.w, door.h);
+    }
   }
 }
