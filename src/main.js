@@ -170,6 +170,7 @@ class HotelManagerGame {
     resetEntityCounters();
     resetLevelState(this.state, config);
     this.nextSpawnIn = config.spawnIntervalSeconds ?? 14;
+    this.lowTimeWarned = false;
     const initialCount = config.initialGuestCount ?? 2;
     for (let i = 0; i < initialCount; i++) {
       this.spawnGuest(i);
@@ -186,8 +187,10 @@ class HotelManagerGame {
     if (active.length >= (config.maxConcurrentGuests ?? 3)) return;
 
     const slotIndex = slotOverride ?? active.length;
+    const deadline = this.state.currentLevel === 2 ? 36 : 65;
     const guest = createGuest({
       slotIndex,
+      requestDeadline: deadline,
       priority: this.state.currentLevel === 1 ? 'normal' : undefined,
     });
     this.state.guests.push(guest);
@@ -257,6 +260,11 @@ class HotelManagerGame {
 
     this.checkProgression();
     this.updateLayoutShift(dt, config);
+
+    if (!this.lowTimeWarned && this.state.timer.remaining <= 25 && this.state.timer.remaining > 0) {
+      this.lowTimeWarned = true;
+      this.showToast('⚠ Time is running low — 25 seconds remaining!');
+    }
 
     if (this.state.timer.remaining <= 0) {
       this.evaluateEndOfTimer();

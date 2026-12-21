@@ -55,7 +55,7 @@ export function renderGuestQueue(queueEl, countBadgeEl, state, onSelectGuest) {
             <span class="service-tag ${guest.serviceFulfilled ? 'done' : ''}">${serviceText}</span>
           </div>
           <div class="sat-row">
-            <span class="sat-label">Satisfaction</span>
+            <span class="sat-label">Satisfaction · ⏳ ${Math.ceil(guest.requestRemaining ?? 0)}s</span>
             <span class="sat-val">${sat}%</span>
           </div>
           <div class="sat-track">

@@ -120,8 +120,14 @@ body {
 }
 
 .hud-metric.low-time {
-  border-color: rgba(217, 107, 107, 0.75);
-  background: rgba(217, 107, 107, 0.18);
+  border-color: rgba(217, 107, 107, 0.85);
+  background: rgba(217, 107, 107, 0.22);
+  animation: pulseWarn 1s ease-in-out infinite;
+}
+
+@keyframes pulseWarn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 107, 107, 0.35); }
+  50% { box-shadow: 0 0 0 4px rgba(217, 107, 107, 0.15); }
 }
 
 .hud-icon {

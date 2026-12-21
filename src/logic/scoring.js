@@ -49,7 +49,11 @@ export function updateSatisfactionDecay(state, dt) {
 
   for (const guest of state.guests) {
     if (guest.completed) continue;
-    const rate = (PRIORITY_DECAY[guest.priority] ?? 0.8) * levelMult;
+    if (typeof guest.requestRemaining === 'number') {
+      guest.requestRemaining = Math.max(0, guest.requestRemaining - dt);
+    }
+    const deadlineExpired = guest.requestRemaining <= 0;
+    const rate = ((PRIORITY_DECAY[guest.priority] ?? 0.8) + (deadlineExpired ? 1.4 : 0)) * levelMult;
     guest.satisfaction = Math.max(0, guest.satisfaction - rate * dt);
   }
 

@@ -36,6 +36,7 @@ export function createGuest(overrides = {}) {
   const targetY = 382;
   const priorities = ['normal', 'high', 'urgent'];
   const services = ['fresh_towels', 'room_service', 'cleaning'];
+  const deadline = overrides.requestDeadline ?? 60;
 
   return {
     id,
@@ -45,6 +46,8 @@ export function createGuest(overrides = {}) {
     requestedService: overrides.requestedService ?? services[idx % services.length],
     serviceFulfilled: false,
     priority: overrides.priority ?? priorities[idx % priorities.length],
+    requestDeadline: deadline,
+    requestRemaining: deadline,
     satisfaction: overrides.satisfaction ?? 84,
     assignedRoomId: null,
     x: overrides.x ?? 70,
