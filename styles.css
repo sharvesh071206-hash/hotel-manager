@@ -339,6 +339,24 @@ body {
   transform: translateY(0);
 }
 
+.btn:focus-visible,
+.guest-card:focus-visible,
+.room-card:focus-visible,
+.level-card:focus-visible,
+.service-btn:focus-visible {
+  outline: 2px solid var(--brass-400);
+  outline-offset: 2px;
+}
+
+.side-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.side-panel::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.32);
+  border-radius: 999px;
+}
+
 .btn-primary {
   background: linear-gradient(180deg, var(--brass-400) 0%, var(--brass-500) 100%);
   color: var(--navy-950);
@@ -546,6 +564,31 @@ body {
 
   .title-art {
     display: none;
+  }
+
+  .hud {
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .stage-bar {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.45rem 0.7rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .hud-group {
+    gap: 0.45rem;
+  }
+
+  .hud-progress-metric .hud-metric-body {
+    min-width: 84px;
+  }
+
+  .state-stats {
+    grid-template-columns: 1fr;
   }
 }
 
