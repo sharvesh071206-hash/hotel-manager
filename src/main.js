@@ -1,6 +1,7 @@
 import { createInitialState, GAME_STATUS, resetLevelState } from './state.js';
 import { getLevelConfig } from './levels.js';
 import { HotelRenderer } from './renderer.js';
+import { OverlayManager } from './ui/overlays.js';
 
 class HotelManagerGame {
   constructor() {
@@ -18,11 +19,16 @@ class HotelManagerGame {
       pauseBtn: document.getElementById('btn-pause'),
     };
 
+    this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
+      onStartLevel: (levelNumber) => this.startLevel(levelNumber),
+    });
+
     this.bindEvents();
     this.renderer.resize();
     this.startLevel(1);
     this.state.status = GAME_STATUS.TITLE;
     this.syncHud();
+    this.overlays.render(this.state);
     requestAnimationFrame((ts) => this.loop(ts));
   }
 
@@ -35,6 +41,7 @@ class HotelManagerGame {
     const config = getLevelConfig(levelNumber);
     resetLevelState(this.state, config);
     this.syncHud();
+    this.overlays.render(this.state);
   }
 
   togglePause() {

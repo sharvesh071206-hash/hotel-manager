@@ -252,3 +252,125 @@ body {
   padding: 1.75rem;
   color: var(--cream-100);
 }
+
+.title-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.title-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.game-title {
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--cream-100);
+  letter-spacing: -0.02em;
+}
+
+.game-desc {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--cream-muted);
+}
+
+.title-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hotel-illustration {
+  width: 100%;
+  max-width: 320px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  box-shadow: var(--shadow-md);
+}
+
+.level-select {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  background: rgba(12, 22, 38, 0.55);
+  color: var(--cream-100);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
+}
+
+.level-card.available:hover {
+  border-color: var(--brass-400);
+  background: rgba(45, 138, 134, 0.2);
+  transform: translateY(-1px);
+}
+
+.level-card.locked {
+  opacity: 0.58;
+  cursor: not-allowed;
+  border-color: rgba(251, 247, 239, 0.14);
+}
+
+.level-tag {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brass-400);
+  font-weight: 700;
+}
+
+.level-status {
+  font-size: 0.78rem;
+  color: var(--teal-400);
+}
+
+.level-card.locked .level-status {
+  color: var(--cream-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-left: 1.2rem;
+  margin-bottom: 1.25rem;
+  color: var(--cream-muted);
+  line-height: 1.5;
+  font-size: 0.92rem;
+}
+
+.controls-list strong {
+  color: var(--cream-100);
+}
