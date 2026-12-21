@@ -655,6 +655,47 @@ body {
   display: none;
 }
 
+.tutorial-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  background: linear-gradient(90deg, rgba(45, 138, 134, 0.25), rgba(212, 168, 83, 0.2));
+  border-bottom: 1px solid rgba(212, 168, 83, 0.45);
+}
+
+.tutorial-banner.hidden {
+  display: none;
+}
+
+.tutorial-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.tutorial-title {
+  font-size: 0.78rem;
+  color: var(--brass-400);
+}
+
+.tutorial-text {
+  font-size: 0.8rem;
+  color: var(--cream-100);
+}
+
+.tutorial-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.tutorial-highlight {
+  box-shadow: 0 0 0 2px var(--brass-400), 0 0 22px rgba(212, 168, 83, 0.35) !important;
+  border-color: var(--brass-400) !important;
+}
+
 .room-card.status-available { border-left-color: var(--success-500); }
 .room-card.status-occupied { border-left-color: var(--brass-500); }
 .room-card.status-dirty { border-left-color: var(--danger-500); }

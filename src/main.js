@@ -2,6 +2,7 @@ import { createInitialState, GAME_STATUS, resetLevelState } from './state.js';
 import { getLevelConfig } from './levels.js';
 import { HotelRenderer } from './renderer.js';
 import { OverlayManager } from './ui/overlays.js';
+import { TutorialManager } from './ui/tutorial.js';
 import { createGuest, resetEntityCounters, updateCharacters } from './entities.js';
 import { renderGuestQueue, renderRoomPanel, renderServicePanel } from './ui/panels.js';
 import { assignGuestToRoom } from './logic/assignment.js';
@@ -43,6 +44,7 @@ class HotelManagerGame {
     this.overlays = new OverlayManager(document.getElementById('overlay-root'), {
       onStartLevel: (levelNumber) => this.startLevel(levelNumber),
     });
+    this.tutorial = new TutorialManager(document.getElementById('tutorial-banner'));
 
     this.bindEvents();
     this.renderer.resize();
@@ -50,6 +52,7 @@ class HotelManagerGame {
     this.state.status = GAME_STATUS.TITLE;
     this.syncHud();
     this.renderPanels();
+    this.tutorial.render(this.state);
     this.overlays.render(this.state);
     requestAnimationFrame((ts) => this.loop(ts));
   }
@@ -102,6 +105,7 @@ class HotelManagerGame {
       this.setStageFeedback(res.message, res.ok ? 'success' : 'error');
       if (res.ok) {
         this.selectedServiceId = null;
+        this.tutorial.handleAction(this.state, 'dispatch_service');
       }
       this.renderPanels();
       return;
@@ -118,6 +122,9 @@ class HotelManagerGame {
     if (selectedGuest?.assignedRoomId) {
       const res = dispatchServiceToTarget(this.state, serviceId, selectedGuest.assignedRoomId);
       this.setStageFeedback(res.message, res.ok ? 'success' : 'error');
+      if (res.ok) {
+        this.tutorial.handleAction(this.state, 'dispatch_service');
+      }
       this.renderPanels();
       return;
     }
@@ -126,6 +133,7 @@ class HotelManagerGame {
     if (this.selectedServiceId) {
       this.state.selectedGuestId = null;
       this.setStageFeedback('Click a room to dispatch the selected service.', 'neutral');
+      this.tutorial.handleAction(this.state, 'select_service');
     }
     this.renderPanels();
   }
@@ -134,6 +142,7 @@ class HotelManagerGame {
     const result = assignGuestToRoom(this.state, guestId, roomId);
     if (result.ok) {
       awardRoomAssignment(this.state, guestId, result.isUpgrade);
+      this.tutorial.handleAction(this.state, 'assign_room');
     }
     this.setStageFeedback(result.message, result.ok ? 'success' : 'error');
     this.renderPanels();
@@ -166,6 +175,7 @@ class HotelManagerGame {
     }
     this.syncHud();
     this.renderPanels();
+    this.tutorial.render(this.state);
     this.overlays.render(this.state);
   }
 
@@ -186,6 +196,9 @@ class HotelManagerGame {
   selectGuest(guestId, forceSelect = false) {
     this.state.selectedGuestId =
       !forceSelect && this.state.selectedGuestId === guestId ? null : guestId;
+    if (this.state.selectedGuestId) {
+      this.tutorial.handleAction(this.state, 'select_guest');
+    }
     this.renderPanels();
   }
 
